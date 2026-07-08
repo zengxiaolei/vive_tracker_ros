@@ -11,37 +11,54 @@ ROS driver for HTC VIVE Tracker based on libsurvive
 
 ## Dependencies
 
-- Ubuntu 20.04 + ROS Noetic
 - Compiled & installed libsurvive library
-- ros-noetic-roscpp, ros-noetic-geometry-msgs
 
-## Build & Install
 
-1. Clone this repo into your catkin workspace src folder
+## Build \& Run 
 
-```
+### ROS1 Noetic
+
+```Plain Text
 cd ~/catkin_ws/src
-git clone YOUR_REPOSITORY_URL
+git clone YOUR_REPO_URL vive_tracker_ros
 cd ..
 catkin_make
 source devel/setup.bash
+
+rosrun vive_tracker_ros vive_tracker_pose_node
+
 ```
 
-## Run
+### ROS2 Jazzy
 
-```
-rosrun vive_survive_tracker_ros vive_tracker_pose_node
+```Plain Text
+cd ~/jazzy_ws/src
+git clone YOUR_REPO_URL vive_tracker_ros
+cd ..
+colcon build --packages-select vive_tracker_ros
+source install/setup.bash
+
+ros2 run vive_tracker_ros vive_tracker_node
+
 ```
 
 ## Published Topics
 
-Tracker pose topic format: `/vive_tracker/pose_DEVICE_SERIAL_NUMBER`
+**Topic:**`/vive_tracker/pose_<DEVICE_SN>`
 
-Message type: `geometry_msgs/PoseStamped`
+**Type:**
 
-- frame_id: `world` (native tracking world frame from libsurvive)
-- stamp: High-precision raw timestamp from tracking system
-- pose: 3D position + quaternion rotation of tracker
+- ROS1: `geometry_msgs/PoseStamped`
+
+- ROS2: `geometry_msgs/msg/PoseStamped`
+
+**Fields:**
+
+- `frame_id: world`
+
+- `stamp`: high\-precision tracking timestamp
+
+- `pose`: 3D position \+ wxyz quaternion rotation
 
 ## Device Filter Rule
 
@@ -49,11 +66,20 @@ This program automatically skips VIVE controllers whose serial numbers start wit
 
 ## Debug Commands
 
+### ROS1
+
+```Plain Text
+rostopic list | grep vive
+rostopic echo /vive_tracker/pose_XXX
 ```
-# List all tracker pose topics
-rostopic list | grep /vive_tracker/pose
-# Print real-time pose of single tracker
-rostopic echo /vive_tracker/pose_YOUR_TRACKER_SN
+
+### ROS2
+
+```Plain Text
+ros2 topic list | grep vive
+ros2 topic echo /vive_tracker/pose_XXX
+ros2 topic bw /vive_tracker/pose_XXX
+
 ```
 
 ## Common Issues
